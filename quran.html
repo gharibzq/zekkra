@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قراءة القرآن الكريم - ذِكرىٰ</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .quran-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .surah-select-wrapper {
+            margin-bottom: 2rem;
+        }
+
+        .surah-select {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .ayah-display {
+            background: #f8fafc;
+            padding: 3rem 2rem;
+            border-radius: var(--radius);
+            margin: 2rem 0;
+            min-height: 300px;
+            text-align: justify;
+            text-align-last: center;
+            border: 2px solid var(--border);
+        }
+
+        body.dark-mode .ayah-display {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .ayah-text {
+            font-size: 2.2rem;
+            line-height: 2.2;
+            color: var(--primary);
+            font-weight: 600;
+            font-family: "Uthmani", "Amiri", "Traditional Arabic", Arial, serif;
+            display: inline;
+        }
+
+        body.dark-mode .ayah-text {
+            color: var(--primary-light);
+        }
+
+        .ayah-marker {
+            color: var(--accent);
+            font-size: 1.8rem;
+            margin: 0 0.3rem;
+            display: inline-block;
+        }
+
+        .ayah-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .ayah-controls .btn {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .bookmark-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-bookmark {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-bookmark:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-bookmark:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .bookmark-info {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        body.dark-mode .bookmark-info {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .surah-info {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1), rgba(16, 185, 129, 0.05));
+            border-radius: var(--radius);
+        }
+
+        body.dark-mode .surah-info {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.15), rgba(16, 185, 129, 0.1));
+        }
+
+        .surah-info h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        body.dark-mode .surah-info h2 {
+            color: var(--primary-light);
+        }
+
+        .surah-info p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        body.dark-mode .surah-info p {
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 768px) {
+            .ayah-text {
+                font-size: 1.8rem;
+                line-height: 2;
+            }
+
+            .ayah-display {
+                padding: 2rem 1rem;
+                min-height: 250px;
+            }
+
+            .ayah-controls,
+            .bookmark-controls {
+                flex-direction: column;
+            }
+
+            .ayah-controls .btn,
+            .bookmark-controls .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#12b488">
+    <link rel="icon" type="image/png" href="logo.png">
+</head>
+
+<body>
+    <button class="zen-btn" onclick="document.body.classList.toggle('zen-mode')" title="وضع التركيز (إخفاء القوائم)">
+        👁️
+    </button>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">🕌 ذِكرىٰ</a>
+            <div class="header-right">
+                <div class="points-badge" onclick="editUserName()" title="اضغط لتغيير اسمك">
+                    <span class="user-name-display">زائر</span>
+                    <span class="points-separator">|</span>
+                    <span class="pts-val" id="totalPoints">0</span> نقطة
+                </div>
+                <div class="nav-menu">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="quran.html" class="nav-link active">القرآن</a>
+                    <a href="dhikr.html" class="nav-link">الأذكار</a>
+                    <a href="rosary.html" class="nav-link">المسبحة</a>
+                    <a href="about.html" class="nav-link">لوحة الصدارة</a>
+                </div>
+                <button class="theme-toggle" id="darkModeToggle">🌙 الوضع الليلي</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="quran-container">
+            <div class="card">
+                <div class="card-title">📖 قراءة القرآن الكريم</div>
+
+                <div class="surah-select-wrapper"
+                    style="display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+                    <label for="pageInput"
+                        style="font-weight: bold; font-size: 1.1rem; color: var(--primary);">الصفحة:</label>
+                    <input type="number" id="pageInput" class="quran-input" min="1" max="604" value="1"
+                        style="max-width: 150px; text-align: center; font-size: 1.2rem; font-weight: bold;"
+                        onchange="goToPage(this.value)">
+                    <span style="font-weight: bold; color: var(--text-muted); font-size: 1.1rem;">من 604</span>
+                </div>
+
+                <div class="ayah-display" id="quranImageContainer"
+                    style="padding: 1rem; text-align: center; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 500px;">
+                    <img id="quranImage" src="" alt="جاري تحميل الصفحة..."
+                        style="max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; box-shadow: var(--shadow);">
+                </div>
+
+                <div class="ayah-controls" style="flex-direction: row-reverse;">
+                    <button class="btn btn-secondary" id="nextPage" onclick="changePage(1)">الصفحة التالية ←</button>
+                    <button class="btn btn-secondary" id="prevPage" onclick="changePage(-1)">→ الصفحة السابقة</button>
+                </div>
+
+                <div class="bookmark-controls">
+                    <button class="btn-bookmark" id="saveBookmarkBtn" onclick="saveBookmark()">
+                        📌 حفظ العلامة
+                    </button>
+                    <button class="btn-bookmark" id="goToBookmarkBtn" onclick="goToBookmark()">
+                        🎯 العودة للعلامة
+                    </button>
+                </div>
+
+                <div id="bookmarkInfo" class="bookmark-info" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js?v=10"></script>
+    <script src="quran.js"></script>
+    <script type="module" src="firebase.js"></script>
+</body>
+
+</html>
